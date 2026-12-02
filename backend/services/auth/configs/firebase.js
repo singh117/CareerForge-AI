@@ -8,10 +8,31 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function loadServiceAccount() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (raw && raw.trim()) {
-    const jsonStr = raw.trim().startsWith("{")
-      ? raw.trim()
-      : Buffer.from(raw.trim(), "base64").toString("utf8");
-    return JSON.parse(jsonStr);
+    const trimmed = raw.trim();
+    const jsonStr = trimmed.startsWith("{")
+      ? trimmed
+      : Buffer.from(trimmed, "base64").toString("utf8");
+
+    let parsed;
+    try {
+      parsed = JSON.parse(jsonStr);
+    } catch {
+      throw new Error(
+        "[auth] FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON (or base64-encoded JSON)."
+      );
+    }
+
+    if (typeof parsed.private_key === "string") {
+      parsed.private_key = parsed.private_key.replace(/\\n/g, "\n");
+    }
+
+    if (!parsed.project_id || !parsed.client_email || !parsed.private_key) {
+      throw new Error(
+        "[auth] FIREBASE_SERVICE_ACCOUNT_JSON is missing project_id, client_email, or private_key."
+      );
+    }
+
+    return parsed;
   }
 
   const localPath = path.resolve(__dirname, "../serviceAccountKey.json");
@@ -20,7 +41,7 @@ function loadServiceAccount() {
   }
 
   throw new Error(
-    "Firebase credentials missing: set FIREBASE_SERVICE_ACCOUNT_JSON or provide serviceAccountKey.json"
+    "[auth] Missing required environment variable: FIREBASE_SERVICE_ACCOUNT_JSON (and no local serviceAccountKey.json found)."
   );
 }
 

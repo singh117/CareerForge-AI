@@ -7,6 +7,18 @@ import cookieParser from "cookie-parser"
 import { getCurrentUser } from "./controllers/user.controller.js"
 import { isAuth } from "./middleware/isAuth.js"
 import { proxyWithHeaders } from "./utils/proxyWithHeaders.js"
+import { validateEnv } from "../shared/validateEnv.js"
+
+validateEnv("gateway", [
+    "REDIS_URL",
+    "FRONTEND_URL",
+    "AUTH_SERVICE_URL",
+    "RESUME_SERVICE_URL",
+    "INTERVIEW_SERVICE_URL",
+    "ROADMAP_SERVICE_URL",
+    "BILLING_SERVICE_URL",
+])
+
 const app = express()
 app.set("trust proxy", 1)
 app.use(express.json())

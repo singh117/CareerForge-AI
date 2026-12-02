@@ -23,6 +23,13 @@ const children = services.map(({ name, dir, isGateway, defaultPort }) => {
   if (!isGateway && defaultPort) {
     env.PORT = defaultPort;
   }
+  if (isGateway) {
+    env.AUTH_SERVICE_URL = env.AUTH_SERVICE_URL || "http://127.0.0.1:8001";
+    env.RESUME_SERVICE_URL = env.RESUME_SERVICE_URL || "http://127.0.0.1:8002";
+    env.INTERVIEW_SERVICE_URL = env.INTERVIEW_SERVICE_URL || "http://127.0.0.1:8003";
+    env.ROADMAP_SERVICE_URL = env.ROADMAP_SERVICE_URL || "http://127.0.0.1:8004";
+    env.BILLING_SERVICE_URL = env.BILLING_SERVICE_URL || "http://127.0.0.1:8005";
+  }
   const child = spawn(cmd, args, {
     cwd: dir,
     stdio: "inherit",

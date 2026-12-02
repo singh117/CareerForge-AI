@@ -4,6 +4,9 @@ import cookieParser from "cookie-parser";
 import { connectDb } from "./configs/db.js";
 import dns from 'dns'
 import authRouter from "./routes/auth.route.js";
+import { validateEnv } from "../../shared/validateEnv.js";
+
+validateEnv("auth", ["MONGODB_URL", "REDIS_URL"]);
 
 
 const app = express();
