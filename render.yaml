@@ -1,0 +1,135 @@
+services:
+  - type: web
+    name: careerforge-auth
+    runtime: node
+    plan: free
+    rootDir: backend/services/auth
+    buildCommand: npm install && npm install --prefix ../..
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+
+  - type: web
+    name: careerforge-resume
+    runtime: node
+    plan: free
+    rootDir: backend/services/resume
+    buildCommand: npm install && npm install --prefix ../..
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+
+  - type: web
+    name: careerforge-interview
+    runtime: node
+    plan: free
+    rootDir: backend/services/interview
+    buildCommand: npm install && npm install --prefix ../..
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+
+  - type: web
+    name: careerforge-roadmap
+    runtime: node
+    plan: free
+    rootDir: backend/services/roadmap
+    buildCommand: npm install && npm install --prefix ../..
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false
+
+  - type: web
+    name: careerforge-billing
+    runtime: node
+    plan: free
+    rootDir: backend/services/billing
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URL
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+
+  - type: web
+    name: careerforge-gateway
+    runtime: node
+    plan: free
+    rootDir: backend/gateway
+    buildCommand: npm install && npm install --prefix ..
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: REDIS_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: AUTH_SERVICE_URL
+        fromService:
+          type: web
+          name: careerforge-auth
+          property: host
+      - key: RESUME_SERVICE_URL
+        fromService:
+          type: web
+          name: careerforge-resume
+          property: host
+      - key: INTERVIEW_SERVICE_URL
+        fromService:
+          type: web
+          name: careerforge-interview
+          property: host
+      - key: ROADMAP_SERVICE_URL
+        fromService:
+          type: web
+          name: careerforge-roadmap
+          property: host
+      - key: BILLING_SERVICE_URL
+        fromService:
+          type: web
+          name: careerforge-billing
+          property: host

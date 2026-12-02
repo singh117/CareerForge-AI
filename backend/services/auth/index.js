@@ -14,11 +14,15 @@ app.use(cookieParser());
 
 const PORT = process.env.PORT || 6001
 
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok", service: "auth" });
+});
+
 app.use("/",authRouter);
 
 
 
-app.listen(PORT,() => {
+app.listen(PORT, "0.0.0.0", () => {
     console.log( `Auth Service Started on ${PORT}`);
     connectDb()
   }

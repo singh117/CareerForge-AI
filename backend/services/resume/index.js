@@ -15,12 +15,16 @@ app.get("/" , (req,res)=>{
     res.send("Hello from Resume-service")
 })
 
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok", service: "resume" })
+})
+
 app.use("/",resumeRouter)
 app.use("/applications", applicationRouter)
 
 
 
-app.listen(PORT , ()=>{
+app.listen(PORT , "0.0.0.0", ()=>{
     console.log(`Resume-service Started on ${PORT}`)
     connectDB()
 })

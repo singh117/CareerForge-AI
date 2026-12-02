@@ -8,10 +8,21 @@ import { getCurrentUser } from "./controllers/user.controller.js"
 import { isAuth } from "./middleware/isAuth.js"
 import { proxyWithHeaders } from "./utils/proxyWithHeaders.js"
 const app = express()
+app.set("trust proxy", 1)
 app.use(express.json())
 
+const allowedOrigins = (process.env.FRONTEND_URL || "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+
 app.use(cors({
-    origin:process.env.FRONTEND_URL,
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+        return callback(new Error("Not allowed by CORS"));
+    },
     credentials:true
 }))
 
@@ -20,26 +31,42 @@ app.use(cookieParser())
 
 const PORT = process.env.PORT || 6000
 
+const normalizeServiceUrl = (url) => {
+    if (!url) return "";
+    if (url.startsWith("http://") || url.startsWith("https://")) return url;
+    return `https://${url}`;
+};
+
+const AUTH_SERVICE_URL = normalizeServiceUrl(process.env.AUTH_SERVICE_URL);
+const RESUME_SERVICE_URL = normalizeServiceUrl(process.env.RESUME_SERVICE_URL);
+const INTERVIEW_SERVICE_URL = normalizeServiceUrl(process.env.INTERVIEW_SERVICE_URL);
+const ROADMAP_SERVICE_URL = normalizeServiceUrl(process.env.ROADMAP_SERVICE_URL);
+const BILLING_SERVICE_URL = normalizeServiceUrl(process.env.BILLING_SERVICE_URL);
+
 app.get("/" , (req,res)=>{
     res.send("Hello from Gateway")
 })
 
+app.get("/health" , (req,res)=>{
+    res.status(200).json({ status: "ok", service: "gateway" })
+})
 
-app.use("/api/auth" , proxy(process.env.AUTH_SERVICE_URL))
-app.use("/api/resume" ,isAuth, proxyWithHeaders(process.env.RESUME_SERVICE_URL))
-app.use("/api/applications" ,isAuth, proxyWithHeaders(process.env.RESUME_SERVICE_URL, "/applications"))
-app.use("/api/interview",isAuth ,proxyWithHeaders(process.env.INTERVIEW_SERVICE_URL))
-app.use("/api/roadmap",isAuth ,proxyWithHeaders(process.env.ROADMAP_SERVICE_URL))
-app.use("/api/billing/webhook", proxy(process.env.BILLING_SERVICE_URL, {
+
+app.use("/api/auth" , proxy(AUTH_SERVICE_URL))
+app.use("/api/resume" ,isAuth, proxyWithHeaders(RESUME_SERVICE_URL))
+app.use("/api/applications" ,isAuth, proxyWithHeaders(RESUME_SERVICE_URL, "/applications"))
+app.use("/api/interview",isAuth ,proxyWithHeaders(INTERVIEW_SERVICE_URL))
+app.use("/api/roadmap",isAuth ,proxyWithHeaders(ROADMAP_SERVICE_URL))
+app.use("/api/billing/webhook", proxy(BILLING_SERVICE_URL, {
     proxyReqPathResolver: () => "/webhook",
 }))
-app.use("/api/billing",isAuth ,proxyWithHeaders(process.env.BILLING_SERVICE_URL))
+app.use("/api/billing",isAuth ,proxyWithHeaders(BILLING_SERVICE_URL))
 app.get("/api/me",isAuth,getCurrentUser)
 
 
 
 
 
-app.listen(PORT , ()=>{
+app.listen(PORT , "0.0.0.0", ()=>{
     console.log(`Gateway Started on ${PORT}`)
 })

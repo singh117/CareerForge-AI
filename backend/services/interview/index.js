@@ -13,11 +13,15 @@ app.get("/" , (req,res)=>{
     res.send("Hello from Interview-service")
 })
 
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok", service: "interview" })
+})
+
 
 app.use("/",interviewRouter)
 
 
-app.listen(PORT , ()=>{
+app.listen(PORT , "0.0.0.0", ()=>{
     console.log(`Interview-service Started on ${PORT}`)
     connectDB()
 })
