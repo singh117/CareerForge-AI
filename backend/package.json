@@ -7,11 +7,13 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
+    "postinstall": "node install.js",
     "dev": "node start.js --dev",
     "start": "node start.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
+    "dotenv": "^17.4.2",
     "ioredis": "^5.11.1"
   },
   "keywords": []

@@ -8,20 +8,25 @@ const script = isDev ? "dev" : "start";
 const isWindows = process.platform === "win32";
 
 const services = [
-  { name: "gateway", dir: path.join(__dirname, "gateway") },
-  { name: "auth", dir: path.join(__dirname, "services", "auth") },
-  { name: "resume", dir: path.join(__dirname, "services", "resume") },
-  { name: "interview", dir: path.join(__dirname, "services", "interview") },
-  { name: "roadmap", dir: path.join(__dirname, "services", "roadmap") },
-  { name: "billing", dir: path.join(__dirname, "services", "billing") },
+  { name: "gateway", dir: path.join(__dirname, "gateway"), isGateway: true },
+  { name: "auth", dir: path.join(__dirname, "services", "auth"), defaultPort: "8001" },
+  { name: "resume", dir: path.join(__dirname, "services", "resume"), defaultPort: "8002" },
+  { name: "interview", dir: path.join(__dirname, "services", "interview"), defaultPort: "8003" },
+  { name: "roadmap", dir: path.join(__dirname, "services", "roadmap"), defaultPort: "8004" },
+  { name: "billing", dir: path.join(__dirname, "services", "billing"), defaultPort: "8005" },
 ];
 
-const children = services.map(({ name, dir }) => {
+const children = services.map(({ name, dir, isGateway, defaultPort }) => {
   const cmd = isWindows ? "cmd.exe" : "npm";
   const args = isWindows ? ["/c", "npm", "run", script] : ["run", script];
+  const env = { ...process.env };
+  if (!isGateway && defaultPort) {
+    env.PORT = defaultPort;
+  }
   const child = spawn(cmd, args, {
     cwd: dir,
     stdio: "inherit",
+    env,
   });
 
   child.on("exit", (code) => {
