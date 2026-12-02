@@ -1,5 +1,6 @@
 import React from 'react'
 import { Routes , Route, Navigate } from 'react-router-dom'
+import { Analytics } from '@vercel/analytics/react'
 import Home from './pages/Home'
 import Dashboard from './pages/Dashboard'
 import { use } from 'react'
@@ -61,7 +62,7 @@ function App() {
 
   return (
    <>
-
+   <Analytics />
    <Routes>
     <Route path='/' element={
       user ? <Navigate to="/dashboard" replace/> : <Home setUser={setUser}/>
