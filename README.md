@@ -122,7 +122,7 @@ The main objective of CareerForge AI is to provide an integrated career developm
 
 **PRASHANT KUMAR SINGH**
 
-GitHub: https://github.com/YOUR_USERNAME
+GitHub: https://github.com/singh117
 
 ---
 
