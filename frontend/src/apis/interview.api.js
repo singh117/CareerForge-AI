@@ -44,3 +44,13 @@ export const getAllInterviews = async () => {
         return null
     }
 }
+
+export const getInterviewHistory = async (params = {}) => {
+    const response = await api.get("/api/interviews/history", { params });
+    return response.data;
+};
+
+export const deleteInterview = async (id) => {
+    const response = await api.delete(`/api/interviews/${id}`);
+    return response.data;
+};

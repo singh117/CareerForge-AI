@@ -16,16 +16,20 @@ function Step3report({ report, user, setUser }) {
         <div className='border-b border-white/10 px-8 py-6 flex items-center justify-between'>
 
           <div>
-            <div onClick={() => navigate("/dashboard")} className='inline-flex items-center gap-2 text-white rounded-full border border-black/20 bg-black px-3 py-1.5 cursor-pointer'>
-              <FiArrowLeft size={14} />
-              <span className='text-xs text-zinc-100'>Back</span>
-
+            <div className='flex items-center gap-2'>
+              <div onClick={() => navigate("/dashboard")} className='inline-flex items-center gap-2 text-white rounded-full border border-black/20 bg-black px-3 py-1.5 cursor-pointer'>
+                <FiArrowLeft size={14} />
+                <span className='text-xs text-zinc-100'>Dashboard</span>
+              </div>
+              <div onClick={() => navigate("/interview/history")} className='inline-flex items-center gap-2 text-black rounded-full border border-black/20 bg-white px-3 py-1.5 cursor-pointer hover:bg-black/5 transition'>
+                <span className='text-xs font-medium'>Interview History</span>
+              </div>
             </div>
 
             <h1 className='text-2xl font-bold text-black mt-2'>Interview Report</h1>
 
             <p className='text-xs mb-2 text-zinc-500 mt-1.5'>
-              AI Generated Performance Analysis
+              {report.role ? `${report.role} · ` : ""}{report.type ? `${report.type.toUpperCase()} · ` : ""}AI Generated Performance Analysis
             </p>
 
             <DownloadBtn
@@ -79,9 +83,12 @@ function Step3report({ report, user, setUser }) {
                 <FiAward size={18} />
               </div>
 
-              <p className='mt-5 text-zinc-500 text-xs'>Status</p>
+              <p className='mt-5 text-zinc-500 text-xs'>Status &amp; Duration</p>
 
-              <h2 className='mt-2 text-4xl font-bold text-white'>Completed</h2>
+              <h2 className='mt-2 text-2xl sm:text-3xl font-bold text-white'>Completed</h2>
+              <p className='mt-1 text-xs text-zinc-400'>
+                Technical: {report.technicalScore ?? 0} · Comm: {report.communicationScore ?? 0} · Conf: {report.confidenceScore ?? 0}
+              </p>
             </div>
 
 

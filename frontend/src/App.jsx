@@ -18,6 +18,7 @@ import Roadmap from './pages/Roadmap'
 import Billing from './pages/Billing'
 import JobMatch from './pages/JobMatch'
 import JobTracker from './pages/JobTracker'
+import InterviewHistory from './pages/InterviewHistory'
 
 function App() {
   const [user,setUser]= useState(null)
@@ -88,6 +89,10 @@ function App() {
 
       <Route path='/interview' element={
       user ? <InterviewStart user={user} setUser={setUser}/> 
+      : <Navigate to="/" replace/> }/>
+
+      <Route path='/interview/history' element={
+      user ? <InterviewHistory user={user} setUser={setUser}/> 
       : <Navigate to="/" replace/> }/>
 
       <Route path='/interview/:id' element={

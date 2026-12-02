@@ -1,5 +1,5 @@
 import express from "express"
-import { getAllInterviews, getInterview, startInterview, submitAnswer } from "../controllers/interview.controller.js"
+import { deleteInterview, getAllInterviews, getInterview, getInterviewHistory, startInterview, submitAnswer } from "../controllers/interview.controller.js"
 
 const interviewRouter = express.Router()
 
@@ -9,7 +9,11 @@ interviewRouter.post("/answer",submitAnswer)
 
 interviewRouter.get("/all",getAllInterviews)
 
+interviewRouter.get("/history",getInterviewHistory)
+
 interviewRouter.get("/:id",getInterview)
+
+interviewRouter.delete("/:id",deleteInterview)
 
 
 export default interviewRouter

@@ -172,7 +172,7 @@ function Step1setup({ user, setUser }) {
                             <label className='text-xs font-medium text-zinc-400'>Interview Type</label>
                             <div className='mt-1.5 flex rounded-xl bg-[#17181E] p-1 border border-white/10'>
                                 {
-                                    ["technical", "hr"].map((item) => (
+                                    ["technical", "hr", "behavioral"].map((item) => (
                                         <button key={item}
                                             onClick={() => setType(item)}
                                             className={`flex-1 h-9 rounded-lg text-xs sm:text-sm font-medium capitalize transition-all ${type === item ? "bg-white text-black" : "text-zinc-400 hover:text-white"

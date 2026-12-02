@@ -68,6 +68,7 @@ app.use("/api/auth" , proxy(AUTH_SERVICE_URL))
 app.use("/api/resume" ,isAuth, proxyWithHeaders(RESUME_SERVICE_URL))
 app.use("/api/applications" ,isAuth, proxyWithHeaders(RESUME_SERVICE_URL, "/applications"))
 app.use("/api/interview",isAuth ,proxyWithHeaders(INTERVIEW_SERVICE_URL))
+app.use("/api/interviews",isAuth ,proxyWithHeaders(INTERVIEW_SERVICE_URL))
 app.use("/api/roadmap",isAuth ,proxyWithHeaders(ROADMAP_SERVICE_URL))
 app.use("/api/billing/webhook", proxy(BILLING_SERVICE_URL, {
     proxyReqPathResolver: () => "/webhook",

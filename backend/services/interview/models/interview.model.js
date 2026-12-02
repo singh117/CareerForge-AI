@@ -101,7 +101,7 @@ const interviewSchema = new mongoose.Schema(
 
         type: {
             type: String,
-            enum: ["hr", "technical"],
+            enum: ["hr", "technical", "behavioral"],
             required: true,
         },
 
@@ -125,6 +125,35 @@ const interviewSchema = new mongoose.Schema(
         },
 
         overallScore: {
+            type: Number,
+            default: 0,
+        },
+
+        technicalScore: {
+            type: Number,
+            default: 0,
+        },
+
+        communicationScore: {
+            type: Number,
+            default: 0,
+        },
+
+        confidenceScore: {
+            type: Number,
+            default: 0,
+        },
+
+        startedAt: {
+            type: Date,
+            default: Date.now,
+        },
+
+        completedAt: {
+            type: Date,
+        },
+
+        durationSeconds: {
             type: Number,
             default: 0,
         },
