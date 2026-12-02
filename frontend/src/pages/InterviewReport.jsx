@@ -13,6 +13,11 @@ function InterviewReport({user, setUser}) {
         const fetchReport = async () => {
             const response = await getInterview(id)
             const data = response?.interview
+            if(!data){
+                setLoading(false)
+                navigate("/interview/history", {replace: true});
+                return;
+            }
             if(data.status !== "completed"){
                 navigate(`/interview/${id}`,
                     {replace: true});
