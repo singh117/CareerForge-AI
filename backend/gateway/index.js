@@ -39,6 +39,14 @@ app.use(cors({
 }))
 
 app.use(morgan("dev"))
+app.use((req, res, next) => {
+    const start = Date.now();
+    res.on("finish", () => {
+        const durationMs = Date.now() - start;
+        console.log(`[gateway] ${req.method} ${req.originalUrl} ${res.statusCode} ${durationMs}ms`);
+    });
+    next();
+})
 app.use(cookieParser())
 
 const PORT = process.env.PORT || 6000

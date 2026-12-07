@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import redis from "../../../shared/redis/redis.js";
+import redis, { safeRedisGet, safeRedisSet } from "../../../shared/redis/redis.js";
 import graph from "../graph/graph.js";
 import Interview from "../models/interview.model.js";
 
@@ -299,15 +299,17 @@ export const getInterview = async (req, res) => {
 export const getAllInterviews = async (req, res) => {
     try {
         const userId = req.headers["x-user-id"]
+        if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+            return res.status(401).json({ success: false, message: "Unauthorized" });
+        }
 
-        const cache = await redis.get(`interviews:${userId}`)
+        const cache = await safeRedisGet(`interviews:${userId}`)
 
         if (cache) {
-            console.log("✅ Data served from Redis")
             return res.status(200).json(JSON.parse(cache))
         }
 
-        const interviews = await Interview.find({ userId }).sort({ createdAt: -1 })
+        const interviews = await Interview.find({ userId }).sort({ createdAt: -1 }).lean()
 
         const completed = interviews.filter((item) => item.status === "completed")
 
@@ -351,15 +353,16 @@ export const getAllInterviews = async (req, res) => {
             }
 
             list.forEach((interview) => {
-                interview.questions.forEach((q) => {
-                    total.correctness += q.feedback.correctness || 0;
-                    total.clarity += q.feedback.clarity || 0;
-                    total.relevance += q.feedback.relevance || 0;
-                    total.detail += q.feedback.detail || 0;
-                    total.efficiency += q.feedback.efficiency || 0;
-                    total.communication += q.feedback.communication || 0;
-                    total.problemSolving += q.feedback.problemSolving || 0;
-                    total.creativity += q.feedback.creativity || 0;
+                (interview.questions || []).forEach((q) => {
+                    const fb = q.feedback || {};
+                    total.correctness += fb.correctness || 0;
+                    total.clarity += fb.clarity || 0;
+                    total.relevance += fb.relevance || 0;
+                    total.detail += fb.detail || 0;
+                    total.efficiency += fb.efficiency || 0;
+                    total.communication += fb.communication || 0;
+                    total.problemSolving += fb.problemSolving || 0;
+                    total.creativity += fb.creativity || 0;
 
                 })
             })
@@ -447,7 +450,7 @@ export const getAllInterviews = async (req, res) => {
                 hrCount,
             }
 
-            await redis.set(`interviews:${userId}`, JSON.stringify(payload), "EX", 600)
+            await safeRedisSet(`interviews:${userId}`, JSON.stringify(payload), 600)
 
 
             return res.status(200).json(payload);

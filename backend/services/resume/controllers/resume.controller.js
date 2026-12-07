@@ -2,7 +2,8 @@
 
 // pdf  ---->  pdf Storage  ---> text ---> llm ---> agent ---> promt ---> data ---> save mongoDb ---> redis -->pdf delete ---> resume data ( score , missing skills , recommen.)
 
-import redis from "../../../shared/redis/redis.js";
+import mongoose from "mongoose";
+import redis, { safeRedisGet, safeRedisSet } from "../../../shared/redis/redis.js";
 import { resumeAgent } from "../agents/resume.agent.js";
 import { jobMatchAgent } from "../agents/jobMatch.agent.js";
 import extractText from "../config/pdf.js";
@@ -131,34 +132,40 @@ export const uploadResume = async (req,res) => {
 export const getResume = async (req,res) => {
     try {
         const userId = req.headers["x-user-id"];
+        if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized",
+            });
+        }
 
-    const cache = await redis.get(`resume:${userId}`)
+        const cache = await safeRedisGet(`resume:${userId}`)
 
-    if(cache){
-        return res.status(200).json({
-            success:true,
-            source:"redis",
-            data:JSON.parse(cache)
-        })
-    }
-    const resume = await Resume.findOne({userId})
+        if(cache){
+            return res.status(200).json({
+                success:true,
+                source:"redis",
+                data:JSON.parse(cache)
+            })
+        }
+        const resume = await Resume.findOne({userId}).lean()
 
-    if(!resume){
-        return res.status(200).json({
-            success:true,
-            data:null,
-            message:"No resume uploaded yet"
-        })
-    }
+        if(!resume){
+            return res.status(200).json({
+                success:true,
+                data:null,
+                message:"No resume uploaded yet"
+            })
+        }
 
-    await redis.set(`resume:${userId}`,JSON.stringify(resume));
+        await safeRedisSet(`resume:${userId}`, JSON.stringify(resume), 3600);
    
 
-     return res.status(200).json({
-            success:true,
-            source:"mongoDb",
-            data:resume
-        })
+         return res.status(200).json({
+                success:true,
+                source:"mongoDb",
+                data:resume
+            })
         
     } catch (error) {
         console.log(error)
@@ -167,9 +174,6 @@ export const getResume = async (req,res) => {
             message:error.message,
         })
     }
-    
-
-
 }
 
 export const analyzeJobMatch = async (req, res) => {

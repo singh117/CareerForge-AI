@@ -1,24 +1,28 @@
-import React from 'react'
+import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { Routes , Route, Navigate } from 'react-router-dom'
 import Home from './pages/Home'
-import Dashboard from './pages/Dashboard'
-import { use } from 'react'
-import { useState } from 'react'
-import { useEffect } from 'react'
 import { getCurrentUser } from './apis/user.api'
-import Scorer from './pages/Scorer'
 import { getResume } from './apis/resume.api'
 import { useDispatch } from 'react-redux'
 import { setResume } from './redux/resumeSlice'
-import ResumeBuilder from './pages/ResumeBuilder'
-import InterviewStart from './pages/InterviewStart'
-import InterviewPage from './pages/InterviewPage'
-import InterviewReport from './pages/InterviewReport'
-import Roadmap from './pages/Roadmap'
-import Billing from './pages/Billing'
-import JobMatch from './pages/JobMatch'
-import JobTracker from './pages/JobTracker'
-import InterviewHistory from './pages/InterviewHistory'
+
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Scorer = lazy(() => import('./pages/Scorer'))
+const ResumeBuilder = lazy(() => import('./pages/ResumeBuilder'))
+const InterviewStart = lazy(() => import('./pages/InterviewStart'))
+const InterviewPage = lazy(() => import('./pages/InterviewPage'))
+const InterviewReport = lazy(() => import('./pages/InterviewReport'))
+const Roadmap = lazy(() => import('./pages/Roadmap'))
+const Billing = lazy(() => import('./pages/Billing'))
+const JobMatch = lazy(() => import('./pages/JobMatch'))
+const JobTracker = lazy(() => import('./pages/JobTracker'))
+const InterviewHistory = lazy(() => import('./pages/InterviewHistory'))
+
+const PageLoader = () => (
+  <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
+    <div className="w-8 h-8 rounded-full border-2 border-slate-300 border-t-violet-600 animate-spin" />
+  </div>
+)
 
 function App() {
   const [user,setUser]= useState(null)
@@ -60,7 +64,7 @@ function App() {
   }
 
   return (
-   <>
+   <Suspense fallback={<PageLoader />}>
 
    <Routes>
     <Route path='/' element={
@@ -113,7 +117,7 @@ function App() {
 
 
    </Routes>
-   </>
+   </Suspense>
   )
 }
 

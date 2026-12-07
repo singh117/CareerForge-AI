@@ -30,22 +30,45 @@ function Dashboard({ user, setUser }) {
   const [technicalCount, setTechnicalCount] = useState(0);
 
   const [hrCount, setHrCount] = useState(0);
+  const [loadingStats, setLoadingStats] = useState(true);
+  const [apiError, setApiError] = useState("");
 
   const navigate = useNavigate()
 
   useEffect(() => {
+    let active = true;
 
     const fetchInterviews = async () => {
-      const response = await getAllInterviews()
-      setStats(response.stats)
-      setTechnicalData(response.technicalData)
-      setHrData(response.hrData)
-      setTechnicalCount(response.technicalCount)
-      setHrCount(response.hrCount)
+      try {
+        setLoadingStats(true);
+        setApiError("");
+        const [interviewResult] = await Promise.allSettled([getAllInterviews()]);
+        if (!active) return;
+
+        if (interviewResult.status === "fulfilled" && interviewResult.value) {
+          const response = interviewResult.value;
+          if (response.stats) setStats(response.stats);
+          setTechnicalData(response.technicalData || []);
+          setHrData(response.hrData || []);
+          setTechnicalCount(response.technicalCount || 0);
+          setHrCount(response.hrCount || 0);
+        } else {
+          setApiError("Could not load interview analytics right now. Showing default values.");
+        }
+      } catch (err) {
+        if (active) {
+          setApiError("Could not load interview analytics right now. Showing default values.");
+        }
+      } finally {
+        if (active) setLoadingStats(false);
+      }
     }
 
     fetchInterviews()
 
+    return () => {
+      active = false;
+    };
   }, [])
 
   const handleLogout = async () => {
@@ -121,6 +144,19 @@ function Dashboard({ user, setUser }) {
 
         <div className='h-px bg-slate-200/80 mb-6' />
 
+        {apiError && (
+          <div className='mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800'>
+            {apiError}
+          </div>
+        )}
+
+        {loadingStats ? (
+          <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 md:gap-4 mb-6'>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className='h-28 rounded-2xl bg-slate-200/70 animate-pulse border border-slate-200' />
+            ))}
+          </div>
+        ) : (
         <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 md:gap-4'>
 
           <Statbox
@@ -183,6 +219,7 @@ function Dashboard({ user, setUser }) {
 
 
         </div>
+        )}
 
         <motion.div  
         initial={{ opacity: 0 }}
